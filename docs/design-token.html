@@ -263,6 +263,100 @@
   <code>.transition-curtain</code> (page transition curtain columns <code>.c1</code>–<code>.c4</code>).
 </p>
 
+<h3>Light Theme — Paper Observatory</h3>
+<p class="note">
+  Every <code>Brand.*</code> color token is a dynamic <code>NSColor</code> that resolves against the
+  window's effective appearance: the deep-space palette above for <code>.darkAqua</code>, the paper
+  palette below for <code>.aqua</code>. <code>ThemeManager</code> (Settings → General → Appearance:
+  Dark / Light / Follow System, persisted as <code>moler.theme</code>, default Dark) sets
+  <code>NSApp.appearance</code> and posts <code>.molerThemeChanged</code>; SceneKit suns and haze
+  switch from additive to alpha blending on that notification so they stay visible on paper.
+  All light text/accent tokens clear WCAG AA (≥ 4.5:1) on every light surface.
+</p>
+<table>
+  <tr>
+    <th>Token</th><th>Swift</th><th>Dark Hex</th><th>Light Hex</th><th>Light Swatch</th><th>Light Usage</th>
+  </tr>
+  <tr>
+    <td><code>bg-navy</code></td><td><code>Brand.bgNavy</code></td>
+    <td class="hex">#0e141f</td><td class="hex">#edeae2</td>
+    <td><span class="swatch" style="background:#edeae2"></span></td>
+    <td class="dim">Warm paper background</td>
+  </tr>
+  <tr>
+    <td><code>bg-card</code></td><td><code>Brand.bgCard</code></td>
+    <td class="hex">#141c2b</td><td class="hex">#f7f5ef</td>
+    <td><span class="swatch" style="background:#f7f5ef"></span></td>
+    <td class="dim">Card / panel background</td>
+  </tr>
+  <tr>
+    <td><code>bg-elevated</code></td><td><code>Brand.bgElevated</code></td>
+    <td class="hex">#1a2333</td><td class="hex">#fdfcf9</td>
+    <td><span class="swatch" style="background:#fdfcf9"></span></td>
+    <td class="dim">Elevated surface (modals, overlays)</td>
+  </tr>
+  <tr>
+    <td><code>accent-orange</code></td><td><code>Brand.accentOrange</code></td>
+    <td class="hex">#e06236</td><td class="hex">#b34418</td>
+    <td><span class="swatch" style="background:#b34418"></span></td>
+    <td class="dim">Burnt orange; keeps white button labels ≥ 4.5:1</td>
+  </tr>
+  <tr>
+    <td><code>accent-gold</code></td><td><code>Brand.accentGold</code></td>
+    <td class="hex">#d7ab61</td><td class="hex">#825e1b</td>
+    <td><span class="swatch" style="background:#825e1b"></span></td>
+    <td class="dim">Bronze gold, readable on paper</td>
+  </tr>
+  <tr>
+    <td><code>accent-red</code></td><td><code>Brand.accentRed</code></td>
+    <td class="hex">#c82337</td><td class="hex">#b81f31</td>
+    <td><span class="swatch" style="background:#b81f31"></span></td>
+    <td class="dim">Alert red, danger, warnings</td>
+  </tr>
+  <tr>
+    <td><code>accent-blue</code></td><td><code>Brand.accentBlue</code></td>
+    <td class="hex">#2f4c79</td><td class="hex">#2f4c79</td>
+    <td><span class="swatch" style="background:#2f4c79"></span></td>
+    <td class="dim">Steel blue, unchanged (already AA on paper)</td>
+  </tr>
+  <tr>
+    <td><code>accent-sky</code></td><td><code>Brand.accentSky</code></td>
+    <td class="hex">#5b8ac7</td><td class="hex">#38649c</td>
+    <td><span class="swatch" style="background:#38649c"></span></td>
+    <td class="dim">Deepened sky blue for links / info</td>
+  </tr>
+  <tr>
+    <td><code>accent-green</code></td><td><code>Brand.accentGreen</code></td>
+    <td class="hex">#4caf6d</td><td class="hex">#276e3c</td>
+    <td><span class="swatch" style="background:#276e3c"></span></td>
+    <td class="dim">Forest green, success states</td>
+  </tr>
+  <tr>
+    <td><code>line-color</code></td><td><code>Brand.lineColor</code></td>
+    <td class="hex">#3b4e6b</td><td class="hex">#98a5b5</td>
+    <td><span class="swatch" style="background:#98a5b5"></span></td>
+    <td class="dim">Dividers, borders, orbit paths on paper</td>
+  </tr>
+  <tr>
+    <td><code>text-primary</code></td><td><code>Brand.textPrimary</code></td>
+    <td class="hex">#e8e8e8</td><td class="hex">#1c2532</td>
+    <td><span class="swatch" style="background:#1c2532"></span></td>
+    <td class="dim">Ink navy primary text</td>
+  </tr>
+  <tr>
+    <td><code>text-dim</code></td><td><code>Brand.textDim</code></td>
+    <td class="hex">#6d7d8c</td><td class="hex">#5a6a7a</td>
+    <td><span class="swatch" style="background:#5a6a7a"></span></td>
+    <td class="dim">Slate secondary text</td>
+  </tr>
+  <tr>
+    <td><code>star-color</code></td><td><code>BrandPalette.starColor</code></td>
+    <td class="hex">#ffffff</td><td class="hex">#44566c</td>
+    <td><span class="swatch" style="background:#44566c"></span></td>
+    <td class="dim">Topo background stars: white in space, slate on paper</td>
+  </tr>
+</table>
+
 <!-- ============================================================ -->
 <!-- TYPOGRAPHY -->
 <!-- ============================================================ -->

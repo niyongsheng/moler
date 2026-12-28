@@ -38,8 +38,18 @@ final class SolarSystemScene: SCNScene {
     }
     private var orbiters: [Orbiter] = []
 
+    /// Additive blending glows on the dark space background but vanishes on
+    /// paper, so the sun and its corona switch to alpha blending in light mode.
+    private var sunMaterial: SCNMaterial?
+    private var glowMaterial: SCNMaterial?
+    private var themeObserver: NSObjectProtocol?
+
     override init() { super.init(); setup() }
     required init?(coder: NSCoder) { super.init(coder: coder); setup() }
+
+    deinit {
+        if let themeObserver { NotificationCenter.default.removeObserver(themeObserver) }
+    }
 
     private func setup() {
         background.contents = NSColor.clear
@@ -55,6 +65,19 @@ final class SolarSystemScene: SCNScene {
         rootNode.addChildNode(systemNode)
         buildSun()
         buildPlanets()
+
+        applyTheme(isDark: ThemeManager.shared.isDark)
+        themeObserver = NotificationCenter.default.addObserver(
+            forName: .molerThemeChanged, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.applyTheme(isDark: ThemeManager.shared.isDark)
+        }
+    }
+
+    private func applyTheme(isDark: Bool) {
+        sunMaterial?.blendMode = isDark ? .add : .alpha
+        glowMaterial?.blendMode = isDark ? .add : .alpha
+        glowMaterial?.transparency = isDark ? 1 : 0.55
     }
 
     // MARK: - Scanning
@@ -121,7 +144,9 @@ final class SolarSystemScene: SCNScene {
         let radius: Float = 1.15
         let holder = SCNNode()
 
-        sunSpin.addChildNode(SCNNode(geometry: sunGeometry(radius: radius)))
+        let sunGeometry = sunGeometry(radius: radius)
+        sunMaterial = sunGeometry.materials.first
+        sunSpin.addChildNode(SCNNode(geometry: sunGeometry))
         holder.addChildNode(sunSpin)
 
         let glow = SCNPlane(
@@ -135,6 +160,7 @@ final class SolarSystemScene: SCNScene {
         material.writesToDepthBuffer = false
         material.isDoubleSided = true
         glow.materials = [material]
+        glowMaterial = material
 
         let glowNode = SCNNode(geometry: glow)
         glowNode.constraints = [SCNBillboardConstraint()]

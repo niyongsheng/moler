@@ -11,6 +11,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: NSWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Resolve the persisted appearance before any window exists so the
+        // first frame already renders in the right theme.
+        ThemeManager.shared.apply()
+
         // Start usage analytics before any window work so early events queue up.
         Analytics.configure()
         Analytics.track(.appStarted)
@@ -140,7 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.styleMask.insert(.miniaturizable)
         window.styleMask.insert(.resizable)
         window.isMovableByWindowBackground = true
-        window.backgroundColor = NSColor(red: 0.055, green: 0.078, blue: 0.122, alpha: 1.0) // #0e141f
+        window.backgroundColor = NSColor(Brand.bgNavy)
         window.setContentSize(NSSize(width: 900, height: 640))
         window.center()
         window.isReleasedWhenClosed = false

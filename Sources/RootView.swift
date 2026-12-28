@@ -84,7 +84,6 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: sidebarVisible)
         .topoBackground(lineOpacity: 0.25)
-        .environment(\.colorScheme, .dark)
         .onReceive(NotificationCenter.default.publisher(for: .showSettingsPane)) { _ in
             activePane = .settings
         }

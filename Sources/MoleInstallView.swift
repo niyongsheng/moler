@@ -109,7 +109,6 @@ struct MoleInstallView: View {
         .padding(24)
         .frame(width: 460, height: 340)
         .background(Brand.bgNavy)
-        .environment(\.colorScheme, .dark)
     }
 
     private func recheck() {

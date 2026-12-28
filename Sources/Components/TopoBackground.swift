@@ -15,12 +15,16 @@ struct TopoBackground: NSViewRepresentable {
     var bgColor: Color = Brand.bgNavy
     var lineOpacity: Double = 0.4
     var lineColor: Color = Brand.lineColor
+    /// Explicit appearance flag so a theme switch changes the representable's
+    /// value and forces the Canvas layers to redraw with the new palette.
+    var isDark: Bool = ThemeManager.shared.isDark
 
     func makeNSView(context: Context) -> PassthroughHostingView<TopoAnimatedView> {
         let view = PassthroughHostingView(rootView: TopoAnimatedView(
             bgColor: bgColor,
             lineColor: lineColor,
-            lineOpacity: lineOpacity
+            lineOpacity: lineOpacity,
+            isDark: isDark
         ))
         view.layer?.backgroundColor = NSColor.clear.cgColor
         return view
@@ -30,7 +34,8 @@ struct TopoBackground: NSViewRepresentable {
         nsView.rootView = TopoAnimatedView(
             bgColor: bgColor,
             lineColor: lineColor,
-            lineOpacity: lineOpacity
+            lineOpacity: lineOpacity,
+            isDark: isDark
         )
     }
 }
@@ -46,6 +51,7 @@ struct TopoAnimatedView: View {
     let bgColor: Color
     let lineColor: Color
     let lineOpacity: Double
+    let isDark: Bool
 
     @ObservedObject private var activity = AppActivityMonitor.shared
 
@@ -65,12 +71,17 @@ struct TopoAnimatedView: View {
     private static let cycle: TimeInterval = TimeInterval(margin / driftSpeed)
 
     var body: some View {
-        GeometryReader { geo in
+        // Concrete star color per appearance: white specks in deep space,
+        // faint ink marks on paper. Resolved here (not via a dynamic color)
+        // so the async Canvas always draws with the current theme's value.
+        let starColor = Color(hex: isDark ? Brand.darkPalette.starColor : Brand.lightPalette.starColor)
+        return GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 // Static layer: background fill, grid, cross marks, and stars.
                 Canvas(rendersAsynchronously: true) { ctx, size in
                     staticRenderer.drawStaticLayer(
-                        &ctx, size: size, bgColor: bgColor, lineColor: lineColor
+                        &ctx, size: size, bgColor: bgColor, lineColor: lineColor,
+                        starColor: starColor
                     )
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
@@ -93,7 +104,7 @@ struct TopoAnimatedView: View {
                     // Extra star layer. Kept static: a second animated layer
                     // costs more than it adds visually.
                     Canvas(rendersAsynchronously: true) { ctx, size in
-                        twinkleRenderer.drawTwinkleLayer(&ctx, size: size)
+                        twinkleRenderer.drawTwinkleLayer(&ctx, size: size, starColor: starColor)
                     }
                     .frame(width: geo.size.width, height: geo.size.height)
                     .opacity(0.65)
@@ -165,7 +176,7 @@ private final class TopoRenderer {
 
     // MARK: Static
 
-    func drawStaticLayer(_ ctx: inout GraphicsContext, size: CGSize, bgColor: Color, lineColor: Color) {
+    func drawStaticLayer(_ ctx: inout GraphicsContext, size: CGSize, bgColor: Color, lineColor: Color, starColor: Color) {
         if cachedSize != size { rebuild(size: size) }
 
         ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(bgColor))
@@ -173,7 +184,7 @@ private final class TopoRenderer {
         ctx.stroke(crossPath, with: .color(lineColor.opacity(0.12)), lineWidth: 1)
 
         for (i, path) in baseStarBuckets.enumerated() {
-            ctx.fill(path, with: .color(.white.opacity(baseStarOpacities[i])))
+            ctx.fill(path, with: .color(starColor.opacity(baseStarOpacities[i])))
         }
     }
 
@@ -250,11 +261,11 @@ private final class TopoRenderer {
         )
     }
 
-    func drawTwinkleLayer(_ ctx: inout GraphicsContext, size: CGSize) {
+    func drawTwinkleLayer(_ ctx: inout GraphicsContext, size: CGSize, starColor: Color) {
         if cachedSize != size { rebuild(size: size) }
 
         for (i, path) in twinkleBuckets.enumerated() {
-            ctx.fill(path, with: .color(.white.opacity(0.55 + Double(i) * 0.1)))
+            ctx.fill(path, with: .color(starColor.opacity(0.55 + Double(i) * 0.1)))
         }
     }
 
@@ -455,7 +466,8 @@ extension View {
     func topoBackground(lineOpacity: Double = 0.4, lineColor: Color? = nil) -> some View {
         self.background(TopoBackground(
             lineOpacity: lineOpacity,
-            lineColor: lineColor ?? Brand.lineColor
+            lineColor: lineColor ?? Brand.lineColor,
+            isDark: ThemeManager.shared.isDark
         ))
     }
 }

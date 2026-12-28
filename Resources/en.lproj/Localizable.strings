@@ -270,6 +270,10 @@
 "settings.title" = "Settings";
 "settings.subtitle" = "PREFERENCES";
 "settings.general" = "GENERAL";
+"settings.appearance" = "Appearance";
+"settings.appearance.dark" = "Dark";
+"settings.appearance.light" = "Light";
+"settings.appearance.system" = "Follow System";
 "settings.language" = "Language";
 "settings.language.system" = "Follow System";
 "settings.restart_note" = "Language changes require an app restart to take effect.";
