@@ -51,6 +51,15 @@ final class JupiterScene: SCNScene {
     private var moons: [Moon] = []
     private var lastTime: TimeInterval = 0
 
+    /// The haze cloud glows additively on dark space; on the light theme it
+    /// switches to alpha blending so it stays a visible warm veil.
+    private var atmosphereMaterial: SCNMaterial?
+    private var themeObserver: NSObjectProtocol?
+
+    deinit {
+        if let themeObserver { NotificationCenter.default.removeObserver(themeObserver) }
+    }
+
     // MARK: - Init
 
     override init() {
@@ -106,6 +115,17 @@ final class JupiterScene: SCNScene {
         buildRings()
         buildGreatRedSpot()
         buildMoons(in: interactionNode)
+
+        applyTheme(isDark: ThemeManager.shared.isDark)
+        themeObserver = NotificationCenter.default.addObserver(
+            forName: .molerThemeChanged, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.applyTheme(isDark: ThemeManager.shared.isDark)
+        }
+    }
+
+    private func applyTheme(isDark: Bool) {
+        atmosphereMaterial?.blendMode = isDark ? .add : .alpha
     }
 
     // MARK: - Particle geometry factory
@@ -217,6 +237,7 @@ final class JupiterScene: SCNScene {
             additive: true,
             colorFn: hazeColor
         )
+        atmosphereMaterial = node.geometry?.materials.first
         atmosphereNode.addChildNode(node)
         spinNode.addChildNode(atmosphereNode)
     }

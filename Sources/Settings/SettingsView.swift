@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @StateObject private var store = Store.shared
     @ObservedObject private var updater = UpdateManager.shared
+    @ObservedObject private var theme = ThemeManager.shared
     @State private var hasFDA: Bool = false
     @State private var moleVersion: String?
     @State private var moleVersionLoaded = false
@@ -28,7 +29,6 @@ struct SettingsView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .environment(\.colorScheme, .dark)
         .onAppear {
             hasFDA = Privacy.hasFullDiskAccess()
             loadMoleVersion()
@@ -42,6 +42,7 @@ struct SettingsView: View {
 
     private var generalSection: some View {
         settingsSection(L10n.settingsGeneral) {
+            appearancePicker
             languagePicker
 
             HStack(spacing: 6) {
@@ -305,6 +306,31 @@ struct SettingsView: View {
                 .cornerRadius(4)
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: - Appearance Picker
+
+    private var appearancePicker: some View {
+        HStack {
+            Text(L10n.settingsAppearance)
+                .monoFont(12)
+                .foregroundColor(Brand.textPrimary)
+
+            Spacer()
+
+            Picker("", selection: $theme.mode) {
+                Text(L10n.settingsAppearanceDark)
+                    .tag(AppThemeMode.dark)
+                Text(L10n.settingsAppearanceLight)
+                    .tag(AppThemeMode.light)
+                Text(L10n.settingsAppearanceSystem)
+                    .tag(AppThemeMode.system)
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .frame(width: 140)
+        }
+        .padding(.vertical, 4)
     }
 
     // MARK: - Language Picker

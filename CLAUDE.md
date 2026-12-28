@@ -66,7 +66,14 @@ For NASA-Punk design tokens (colors, fonts, spacing, layout) see [`docs/design-t
 ### Entry Point & Window Lifecycle
 
 - **`App.swift`**: `@main enum MolerMain` — creates `NSApplication`, sets `AppDelegate`, starts run loop. Checks for `--mcp` flag (MCP server mode, not implemented).
-- **`AppDelegate.swift`**: Manages single-window lifecycle. Window is 900×640, transparent titlebar, rounded corners, dark navy background. Shows in Dock when window is open, hides to menu bar accessory when window closes (`LSUIElement`).
+- **`AppDelegate.swift`**: Manages single-window lifecycle. Window is 900×640, transparent titlebar, rounded corners, background from `Brand.bgNavy`. Shows in Dock when window is open, hides to menu bar accessory when window closes (`LSUIElement`).
+
+### Theming
+
+- **`Theme.swift`**: `ThemeManager` singleton owns `AppThemeMode` (`.dark` / `.light` / `.system`, persisted as `moler.theme`, default `.dark`). `apply()` sets `NSApp.appearance` (darkAqua / aqua / nil) and posts `.molerThemeChanged`; a DistributedNotificationCenter observer follows system flips in `.system` mode. Settings → General → Appearance exposes the picker (localized).
+- **`Brand.swift`**: every color token is a dynamic `NSColor` resolving against the effective appearance — `BrandPalette.darkPalette` (original NASA-Punk values) vs `lightPalette` (warm paper, WCAG AA ≥ 4.5:1 for all text/accent on every light surface). Views must use `Brand.*` tokens, never hardcoded hex, or they will not re-theme.
+- **SceneKit scenes** (`SolarSystemScene`, `JupiterScene`): additive-blended suns/haze vanish on light backgrounds, so they observe `.molerThemeChanged` and switch those materials to `.alpha` in light mode. `TopoBackground` takes an explicit `isDark` so its Canvas redraws on theme flips.
+- `Tests/ThemeTests.swift` covers mode persistence, appearance application, per-appearance token resolution, and light-palette contrast ratios.
 
 ## Key Constraints
 
